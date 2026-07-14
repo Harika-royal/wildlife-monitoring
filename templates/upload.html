@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Upload — WildVision AI{% endblock %}
+{% block page_title %}Upload & Detect{% endblock %}
+
+{% block content %}
+
+{% if not result %}
+<!-- ══════════════════════════════════ UPLOAD FORM ══ -->
+<div class="upload-container">
+  <div class="upload-card">
+    <h2 class="upload-title">Analyze Wildlife Image</h2>
+    <p class="upload-sub">Upload a photo to detect animals using YOLOv8 AI</p>
+
+    <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm" novalidate>
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="dropZone">
+        <div class="dz-content" id="dzContent">
+          <div class="dz-icon">🖼️</div>
+          <p class="dz-title">Drag & drop your image here</p>
+          <p class="dz-sub">or click to browse files</p>
+          <p class="dz-hint">Supports: JPG, PNG, JPEG, GIF, BMP, WEBP · Max 16 MB</p>
+        </div>
+
+        <!-- Preview shown after selection -->
+        <div class="dz-preview" id="dzPreview" style="display:none">
+          <img id="previewImg" src="" alt="Preview" class="preview-image" />
+          <div class="preview-info" id="previewInfo"></div>
+        </div>
+
+        <input type="file" name="image" id="imageInput" accept="image/*"
+               class="file-input" required />
+      </div>
+
+      <span class="form-error" id="fileError"></span>
+
+      <!-- Supported species notice -->
+      <div class="supported-notice">
+        <strong>Detectable species:</strong>
+        Bird · Cat · Dog · Horse · Sheep · Cow · Elephant · Bear · Zebra · Giraffe
+      </div>
+
+      <div class="upload-actions">
+        <button type="button" class="btn btn-outline" id="clearBtn" style="display:none">🗑 Clear</button>
+        <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn" disabled>
+          🔍 Analyze Image
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Processing overlay -->
+  <div class="processing-overlay" id="processingOverlay" style="display:none">
+    <div class="processing-card">
+      <div class="spinner"></div>
+      <h3>Analyzing Image…</h3>
+      <p>YOLOv8 is detecting animals. This may take a few seconds.</p>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- ══════════════════════════════════ RESULTS ══ -->
+<div class="results-container">
+
+  <!-- Summary banner -->
+  <div class="result-banner {% if total > 0 %}banner-success{% else %}banner-neutral{% endif %}">
+    {% if total > 0 %}
+      <span class="banner-icon">✅</span>
+      <div>
+        <strong>{{ total }} animal{{ 's' if total != 1 }} detected!</strong>
+        <span>Processed at {{ upload_time }}</span>
+      </div>
+    {% else %}
+      <span class="banner-icon">🔎</span>
+      <div>
+        <strong>No wildlife detected.</strong>
+        <span>Try an image with clearer animal subjects.</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="results-grid">
+
+    <!-- Processed image -->
+    <div class="result-image-card">
+      <div class="chart-header">
+        <h3>Processed Image</h3>
+        <a href="{{ url_for('serve_upload', filename=processed_file) }}"
+           download class="btn btn-outline btn-sm">⬇ Download</a>
+      </div>
+      <div class="result-img-wrap">
+        <img src="{{ url_for('serve_upload', filename=processed_file) }}"
+             alt="Processed image" class="result-img" />
+      </div>
+
+      <div class="image-meta">
+        <span>📁 {{ original_file }}</span>
+        <span>🔑 ID: {{ upload_id }}</span>
+      </div>
+    </div>
+
+    <!-- Detection table -->
+    <div class="result-detections-card">
+      <div class="chart-header">
+        <h3>Detection Results</h3>
+        <span class="badge badge-green">{{ total }} found</span>
+      </div>
+
+      {% if detections %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Animal</th>
+                <th>Confidence</th>
+                <th>Bounding Box</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for det in detections %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                  <span class="animal-badge">{{ det.animal_name }}</span>
+                </td>
+                <td>
+                  <div class="confidence-wrap">
+                    <div class="confidence-bar">
+                      <div class="confidence-fill
+                        {% if det.confidence >= 0.8 %}conf-high
+                        {% elif det.confidence >= 0.5 %}conf-med
+                        {% else %}conf-low{% endif %}"
+                        style="width:{{ (det.confidence*100)|int }}%">
+                      </div>
+                    </div>
+                    <span>{{ '%.1f'|format(det.confidence*100) }}%</span>
+                  </div>
+                </td>
+                <td class="text-muted small">
+                  ({{ det.bbox.x1 }}, {{ det.bbox.y1 }}) – ({{ det.bbox.x2 }}, {{ det.bbox.y2 }})
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No animals detected in this image.</div>
+      {% endif %}
+
+      <div class="result-actions">
+        <a href="{{ url_for('upload') }}"   class="btn btn-primary">📤 Analyze Another</a>
+        <a href="{{ url_for('history') }}"  class="btn btn-outline">🕐 View History</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+{% if not result %}
+const dropZone   = document.getElementById('dropZone');
+const imageInput = document.getElementById('imageInput');
+const dzContent  = document.getElementById('dzContent');
+const dzPreview  = document.getElementById('dzPreview');
+const previewImg = document.getElementById('previewImg');
+const previewInfo= document.getElementById('previewInfo');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const clearBtn   = document.getElementById('clearBtn');
+const fileError  = document.getElementById('fileError');
+const uploadForm = document.getElementById('uploadForm');
+const processingOverlay = document.getElementById('processingOverlay');
+
+const ALLOWED = ['image/png','image/jpeg','image/gif','image/bmp','image/webp'];
+const MAX_SIZE = 16 * 1024 * 1024;
+
+function showPreview(file) {
+  if (!ALLOWED.includes(file.type)) {
+    fileError.textContent = 'Invalid file type. Use PNG, JPG, JPEG, GIF, BMP, or WEBP.';
+    return;
+  }
+  if (file.size > MAX_SIZE) {
+    fileError.textContent = 'File too large. Maximum size is 16 MB.';
+    return;
+  }
+  fileError.textContent = '';
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    previewInfo.innerHTML = `<span>📄 ${file.name}</span><span>📦 ${(file.size/1024).toFixed(1)} KB</span>`;
+    dzContent.style.display = 'none';
+    dzPreview.style.display  = 'flex';
+    analyzeBtn.disabled = false;
+    clearBtn.style.display = 'inline-flex';
+    dropZone.classList.add('has-file');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearSelection() {
+  imageInput.value = '';
+  previewImg.src = '';
+  dzContent.style.display  = 'flex';
+  dzPreview.style.display  = 'none';
+  analyzeBtn.disabled = true;
+  clearBtn.style.display = 'none';
+  dropZone.classList.remove('has-file');
+  fileError.textContent = '';
+}
+
+// Click anywhere on drop zone opens file dialog
+dropZone.addEventListener('click', e => {
+  if (!e.target.closest('#clearBtn') && !e.target.closest('#analyzeBtn')) {
+    imageInput.click();
+  }
+});
+
+imageInput.addEventListener('change', () => {
+  if (imageInput.files[0]) showPreview(imageInput.files[0]);
+});
+
+clearBtn.addEventListener('click', e => { e.stopPropagation(); clearSelection(); });
+
+// Drag & drop
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    // Create a DataTransfer to assign to the input
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    imageInput.files = dt.files;
+    showPreview(file);
+  }
+});
+
+// Show processing overlay on submit
+uploadForm.addEventListener('submit', e => {
+  if (!imageInput.files[0]) { e.preventDefault(); fileError.textContent = 'Please select an image.'; return; }
+  processingOverlay.style.display = 'flex';
+});
+{% endif %}
+</script>
+{% endblock %}

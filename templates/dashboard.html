@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — WildVision AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── KPI Cards ────────────────────────────────────────── -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:rgba(34,197,94,.15);color:#22c55e">📷</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ total_uploads }}</div>
+      <div class="kpi-label">Images Analyzed</div>
+    </div>
+    <div class="kpi-trend">Total uploads</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:rgba(59,130,246,.15);color:#3b82f6">🐾</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ total_detected }}</div>
+      <div class="kpi-label">Animals Detected</div>
+    </div>
+    <div class="kpi-trend">All species</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:rgba(245,158,11,.15);color:#f59e0b">🎯</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ avg_confidence }}%</div>
+      <div class="kpi-label">Avg Confidence</div>
+    </div>
+    <div class="kpi-trend">Model accuracy</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:rgba(168,85,247,.15);color:#a855f7">🏆</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ top_species[0].animal_name if top_species else '—' }}</div>
+      <div class="kpi-label">Top Species</div>
+    </div>
+    <div class="kpi-trend">Most frequent</div>
+  </div>
+</div>
+
+<!-- ── Charts Row ────────────────────────────────────────── -->
+<div class="charts-row">
+
+  <!-- Daily detections line chart -->
+  <div class="chart-card chart-lg">
+    <div class="chart-header">
+      <h3>Detections Over Time</h3>
+      <span class="chart-badge">Last 14 days</span>
+    </div>
+    <canvas id="lineChart" height="280"></canvas>
+  </div>
+
+  <!-- Species distribution pie chart -->
+  <div class="chart-card chart-sm">
+    <div class="chart-header">
+      <h3>Species Distribution</h3>
+    </div>
+    <canvas id="pieChart" height="280"></canvas>
+  </div>
+
+</div>
+
+<!-- ── Top Species & Recent Detections ──────────────────── -->
+<div class="bottom-row">
+
+  <!-- Top species bar chart -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <h3>Top Species</h3>
+    </div>
+    {% if top_species %}
+      {% set max_count = top_species[0].count %}
+      <div class="species-bars">
+        {% for s in top_species %}
+        <div class="sp-bar-row">
+          <span class="sp-name">{{ s.animal_name }}</span>
+          <div class="sp-track">
+            <div class="sp-fill" style="width:{{ (s.count / max_count * 100)|int }}%"></div>
+          </div>
+          <span class="sp-count">{{ s.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No data yet. Upload some images!</div>
+    {% endif %}
+  </div>
+
+  <!-- Recent detections table -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <h3>Recent Detections</h3>
+      <a href="{{ url_for('history') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Image</th><th>Animals</th><th>Count</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for row in recent %}
+          <tr>
+            <td>
+              {% if row['processed_file'] %}
+                <a href="{{ url_for('serve_upload', filename=row['processed_file']) }}" target="_blank" class="file-link">
+                  {{ row['original_file']|truncate(20, True) }}
+                </a>
+              {% else %}
+                {{ row['original_file']|truncate(20, True) }}
+              {% endif %}
+            </td>
+            <td><span class="tag-list">{{ row['animals'] or 'None' }}</span></td>
+            <td><span class="badge badge-blue">{{ row['total_animals'] }}</span></td>
+            <td class="text-muted">{{ row['upload_datetime'][:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">No detections yet. <a href="{{ url_for('upload') }}">Upload an image</a> to get started.</div>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const speciesDist = {{ species_dist | tojson }};
+const dailyData   = {{ daily_data  | tojson }};
+
+// ── Line Chart: Detections over time ─────────────────────────
+const lineCtx = document.getElementById('lineChart').getContext('2d');
+new Chart(lineCtx, {
+  type: 'line',
+  data: {
+    labels: dailyData.map(d => d.day),
+    datasets: [{
+      label: 'Detections',
+      data: dailyData.map(d => d.count),
+      borderColor: '#22c55e',
+      backgroundColor: 'rgba(34,197,94,.1)',
+      borderWidth: 2,
+      pointBackgroundColor: '#22c55e',
+      pointRadius: 4,
+      fill: true,
+      tension: 0.4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8' } },
+      y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#94a3b8', stepSize: 1 } },
+    }
+  }
+});
+
+// ── Pie Chart: Species distribution ──────────────────────────
+const PALETTE = ['#22c55e','#3b82f6','#f59e0b','#ec4899','#a855f7','#06b6d4','#f97316','#14b8a6','#84cc16','#ef4444'];
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+new Chart(pieCtx, {
+  type: 'doughnut',
+  data: {
+    labels: speciesDist.map(s => s.animal_name),
+    datasets: [{
+      data: speciesDist.map(s => s.count),
+      backgroundColor: PALETTE,
+      borderColor: '#0f172a',
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 12, boxWidth: 12 } }
+    }
+  }
+});
+</script>
+{% endblock %}

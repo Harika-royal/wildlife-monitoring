@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}About — WildVision AI{% endblock %}
+{% block page_title %}About{% endblock %}
+
+{% block content %}
+
+<div class="about-container">
+
+  <!-- Project Overview -->
+  <div class="about-hero">
+    <div class="about-icon">🦁</div>
+    <h1>WildVision AI</h1>
+    <p class="about-tagline">AI-powered wildlife monitoring using state-of-the-art computer vision</p>
+  </div>
+
+  <div class="about-grid">
+
+    <!-- What is this? -->
+    <div class="about-card">
+      <div class="about-card-icon">🎯</div>
+      <h3>What Is WildVision?</h3>
+      <p>
+        WildVision AI is an intelligent wildlife monitoring system that leverages
+        <strong>YOLOv8</strong> — one of the most advanced real-time object detection
+        architectures — to automatically detect and identify animals in uploaded photographs.
+        It is designed for researchers, wildlife photographers, and conservationists.
+      </p>
+    </div>
+
+    <!-- How it works -->
+    <div class="about-card">
+      <div class="about-card-icon">⚙️</div>
+      <h3>How It Works</h3>
+      <ol class="about-list">
+        <li>Upload a wildlife photograph (JPG, PNG, etc.)</li>
+        <li>YOLOv8n model runs inference on the image in milliseconds</li>
+        <li>Detected animals are outlined with coloured bounding boxes</li>
+        <li>Species name and confidence score are displayed</li>
+        <li>Results are saved to the SQLite database for history</li>
+      </ol>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="about-card">
+      <div class="about-card-icon">🛠️</div>
+      <h3>Technology Stack</h3>
+      <div class="tech-grid">
+        <div class="tech-chip"><span>🐍</span> Python 3.11</div>
+        <div class="tech-chip"><span>🌐</span> Flask 3</div>
+        <div class="tech-chip"><span>🤖</span> YOLOv8</div>
+        <div class="tech-chip"><span>📸</span> OpenCV</div>
+        <div class="tech-chip"><span>🗄️</span> SQLite</div>
+        <div class="tech-chip"><span>📊</span> Chart.js</div>
+        <div class="tech-chip"><span>🖼️</span> Pillow</div>
+        <div class="tech-chip"><span>🔧</span> Werkzeug</div>
+      </div>
+    </div>
+
+    <!-- Detectable Species -->
+    <div class="about-card">
+      <div class="about-card-icon">🦒</div>
+      <h3>Detectable Species</h3>
+      <p>The YOLOv8n model (trained on COCO) can detect the following animal classes:</p>
+      <div class="species-about-grid">
+        {% for name, icon in [
+          ('Bird','🐦'),('Cat','🐱'),('Dog','🐶'),('Horse','🐴'),('Sheep','🐑'),
+          ('Cow','🐄'),('Elephant','🐘'),('Bear','🐻'),('Zebra','🦓'),('Giraffe','🦒')
+        ] %}
+        <div class="species-chip-sm"><span>{{ icon }}</span> {{ name }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Model Details -->
+    <div class="about-card">
+      <div class="about-card-icon">🧠</div>
+      <h3>Model Details</h3>
+      <table class="info-table">
+        <tr><td>Architecture</td><td>YOLOv8n (nano)</td></tr>
+        <tr><td>Training Dataset</td><td>COCO 80-class</td></tr>
+        <tr><td>Input Size</td><td>640 × 640 px</td></tr>
+        <tr><td>Min Confidence</td><td>30%</td></tr>
+        <tr><td>Framework</td><td>Ultralytics + PyTorch</td></tr>
+        <tr><td>Inference</td><td>CPU (no GPU required)</td></tr>
+      </table>
+    </div>
+
+    <!-- Features -->
+    <div class="about-card">
+      <div class="about-card-icon">✨</div>
+      <h3>Key Features</h3>
+      <ul class="feature-list">
+        <li>✅ Drag-and-drop image upload with preview</li>
+        <li>✅ Multi-animal detection per image</li>
+        <li>✅ Colour-coded bounding boxes per species</li>
+        <li>✅ Confidence score with visual bar</li>
+        <li>✅ Download annotated result image</li>
+        <li>✅ Searchable & filterable detection history</li>
+        <li>✅ Dashboard with live Charts</li>
+        <li>✅ Session-based authentication</li>
+        <li>✅ Pagination for large datasets</li>
+        <li>✅ Fully responsive mobile UI</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Usage instructions -->
+  <div class="about-card usage-card">
+    <div class="about-card-icon">🚀</div>
+    <h3>Quick Start Guide</h3>
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Log In</strong>
+          <span>Use <code>admin / wildlife2024</code> or <code>observer / nature123</code></span>
+        </div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Upload</strong>
+          <span>Go to <em>Upload Image</em> and drop or select a wildlife photo</span>
+        </div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Detect</strong>
+          <span>Click <em>Analyze Image</em> and wait for the AI to process</span>
+        </div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <strong>Explore</strong>
+          <span>View results, download the annotated image, or check the Dashboard</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Wildlife Monitor{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🦁</span>
+      <div>
+        <span class="logo-text">WildVision</span>
+        <span class="logo-sub">AI Monitor</span>
+      </div>
+    </div>
+    <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="{{ url_for('home') }}"      class="nav-item {% if request.endpoint=='home' %}active{% endif %}">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </a>
+
+    <div class="nav-section-label">Detection</div>
+    <a href="{{ url_for('upload') }}"    class="nav-item {% if request.endpoint=='upload' %}active{% endif %}">
+      <span class="nav-icon">📤</span><span>Upload Image</span>
+    </a>
+    <a href="{{ url_for('history') }}"   class="nav-item {% if request.endpoint=='history' %}active{% endif %}">
+      <span class="nav-icon">🕐</span><span>History</span>
+    </a>
+
+    <div class="nav-section-label">Info</div>
+    <a href="{{ url_for('about') }}"     class="nav-item {% if request.endpoint=='about' %}active{% endif %}">
+      <span class="nav-icon">ℹ️</span><span>About</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.get('user', 'U')[0].upper() }}</div>
+      <div>
+        <div class="user-name">{{ session.get('user', 'User') }}</div>
+        <div class="user-role">Observer</div>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">⏻</a>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════ OVERLAY ═══ -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ═══════════════════════════════════════════ MAIN CONTENT ══ -->
+<main class="main-content" id="mainContent">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-right">
+      <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm">+ Detect</a>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page Content -->
+  <div class="page-body">
+    {% block content %}{% endblock %}
+  </div>
+
+</main>
+
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

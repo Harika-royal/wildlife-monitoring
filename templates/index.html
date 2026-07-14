@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Home — WildVision AI{% endblock %}
+{% block page_title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-content">
+    <div class="hero-badge">🤖 Powered by YOLOv8</div>
+    <h1 class="hero-title">AI Wildlife<br><span class="gradient-text">Monitoring System</span></h1>
+    <p class="hero-desc">
+      Detect and identify animals in the wild using state-of-the-art computer vision.
+      Upload an image and get instant species identification with confidence scores and bounding boxes.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('upload') }}"    class="btn btn-primary btn-lg">📤 Analyze Image</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">📊 View Dashboard</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-stack">
+      <div class="detection-preview-card">
+        <div class="dpc-header">
+          <span class="dpc-dot green"></span>
+          <span class="dpc-dot yellow"></span>
+          <span class="dpc-dot red"></span>
+          <span class="dpc-title">detection_result.jpg</span>
+        </div>
+        <div class="dpc-body">
+          <div class="animal-tag-row">
+            <span class="animal-tag" style="--c:#22c55e">🐘 Elephant 94%</span>
+            <span class="animal-tag" style="--c:#f59e0b">🦒 Giraffe 87%</span>
+          </div>
+          <div class="animal-tag-row">
+            <span class="animal-tag" style="--c:#3b82f6">🦓 Zebra 91%</span>
+            <span class="animal-tag" style="--c:#ec4899">🐦 Bird 76%</span>
+          </div>
+          <div class="dpc-bar-wrap">
+            <div class="dpc-bar">
+              <span>Elephant</span>
+              <div class="bar-track"><div class="bar-fill" style="width:94%;background:#22c55e"></div></div>
+              <span>94%</span>
+            </div>
+            <div class="dpc-bar">
+              <span>Giraffe</span>
+              <div class="bar-track"><div class="bar-fill" style="width:87%;background:#f59e0b"></div></div>
+              <span>87%</span>
+            </div>
+            <div class="dpc-bar">
+              <span>Zebra</span>
+              <div class="bar-track"><div class="bar-fill" style="width:91%;background:#3b82f6"></div></div>
+              <span>91%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick Stats ───────────────────────────────────────── -->
+<section class="quick-stats">
+  <div class="stat-card accent-green">
+    <div class="stat-icon">📷</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_uploads }}</div>
+      <div class="stat-label">Images Analyzed</div>
+    </div>
+  </div>
+  <div class="stat-card accent-blue">
+    <div class="stat-icon">🐾</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_detected }}</div>
+      <div class="stat-label">Animals Detected</div>
+    </div>
+  </div>
+  <div class="stat-card accent-amber">
+    <div class="stat-icon">🤖</div>
+    <div class="stat-info">
+      <div class="stat-value">10</div>
+      <div class="stat-label">Detectable Species</div>
+    </div>
+  </div>
+  <div class="stat-card accent-purple">
+    <div class="stat-icon">⚡</div>
+    <div class="stat-info">
+      <div class="stat-value">Real-time</div>
+      <div class="stat-label">Processing Speed</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ─────────────────────────────────────────── -->
+<section class="features-section">
+  <h2 class="section-title">How It Works</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📤</div>
+      <h3>Upload Image</h3>
+      <p>Upload any wildlife photograph in JPG, PNG, or other common formats. Preview the image before analysis.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Detection</h3>
+      <p>YOLOv8 processes the image in seconds, detecting multiple animals simultaneously with bounding boxes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Instant Results</h3>
+      <p>Get species names, confidence scores, and annotated images. Download the processed image with markings.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗄️</div>
+      <h3>History & Analytics</h3>
+      <p>All detections are stored with timestamps. Search, filter, and explore your detection history anytime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Detectable Species ────────────────────────────────── -->
+<section class="species-section">
+  <h2 class="section-title">Detectable Species</h2>
+  <div class="species-grid">
+    {% for name, icon in [
+      ('Bird','🐦'),('Cat','🐱'),('Dog','🐶'),('Horse','🐴'),('Sheep','🐑'),
+      ('Cow','🐄'),('Elephant','🐘'),('Bear','🐻'),('Zebra','🦓'),('Giraffe','🦒')
+    ] %}
+    <div class="species-chip">
+      <span>{{ icon }}</span>
+      <span>{{ name }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

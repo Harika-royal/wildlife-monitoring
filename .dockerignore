@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.git/
+.venv/
+venv/
+uploads/*
+!uploads/.gitkeep
+database/wildlife.db
+model/*.pt
+model/*.onnx
+node_modules/

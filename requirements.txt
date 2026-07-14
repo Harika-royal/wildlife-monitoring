@@ -1,0 +1,19 @@
+# WildVision AI Wildlife Monitoring System
+# Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Web framework
+Flask==3.1.3
+
+# AI / Computer Vision
+ultralytics==8.4.90              # YOLOv8 model
+opencv-python-headless==4.10.0.84  # Image processing (headless — do NOT use opencv-python or v5.x)
+numpy>=1.26.0,<3.0.0
+Pillow==12.3.0                   # Image loading and manipulation
+
+# Utilities
+Werkzeug==3.1.8                  # File handling, secure filenames
+python-dotenv==1.2.2              # Loads .env file for local development
+
+# Production WSGI server (used by Procfile / Docker / Render / Railway)
+gunicorn==26.0.0

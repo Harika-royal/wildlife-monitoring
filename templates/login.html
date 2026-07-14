@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — WildVision AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="login-body">
+
+<div class="login-container">
+
+  <!-- Left Panel — Branding -->
+  <div class="login-brand">
+    <div class="brand-content">
+      <div class="brand-icon">🦁</div>
+      <h1 class="brand-title">WildVision AI</h1>
+      <p class="brand-tagline">Intelligent Wildlife Detection & Monitoring</p>
+      <div class="brand-features">
+        <div class="brand-feature"><span>🤖</span> YOLOv8 Powered Detection</div>
+        <div class="brand-feature"><span>📊</span> Real-time Analytics Dashboard</div>
+        <div class="brand-feature"><span>🌍</span> Multi-species Recognition</div>
+        <div class="brand-feature"><span>📷</span> Instant Image Processing</div>
+      </div>
+    </div>
+    <div class="brand-pattern"></div>
+  </div>
+
+  <!-- Right Panel — Login Form -->
+  <div class="login-form-panel">
+    <div class="login-form-wrap">
+      <div class="login-header">
+        <h2>Welcome back</h2>
+        <p>Sign in to access the wildlife monitoring system</p>
+      </div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" style="margin-bottom:1rem;">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('login') }}" method="POST" id="loginForm" novalidate>
+
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input
+              type="text" id="username" name="username"
+              class="form-input" placeholder="Enter your username"
+              autocomplete="username" required
+            />
+          </div>
+          <span class="form-error" id="usernameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password" id="password" name="password"
+              class="form-input" placeholder="Enter your password"
+              autocomplete="current-password" required
+            />
+            <button type="button" class="toggle-password" id="togglePwd">👁</button>
+          </div>
+          <span class="form-error" id="passwordError"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          Sign In
+        </button>
+
+      </form>
+
+      <div class="login-demo">
+        <p>Demo credentials:</p>
+        <div class="demo-creds">
+          <span><strong>admin</strong> / wildlife2024</span>
+          <span><strong>observer</strong> / nature123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Password visibility toggle
+  document.getElementById('togglePwd').addEventListener('click', function() {
+    const pwd = document.getElementById('password');
+    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+    this.textContent = pwd.type === 'password' ? '👁' : '🙈';
+  });
+
+  // Client-side form validation
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    let valid = true;
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const uErr = document.getElementById('usernameError');
+    const pErr = document.getElementById('passwordError');
+
+    uErr.textContent = '';
+    pErr.textContent = '';
+
+    if (!username.value.trim()) {
+      uErr.textContent = 'Username is required.';
+      username.classList.add('input-error');
+      valid = false;
+    } else {
+      username.classList.remove('input-error');
+    }
+
+    if (!password.value) {
+      pErr.textContent = 'Password is required.';
+      password.classList.add('input-error');
+      valid = false;
+    } else {
+      password.classList.remove('input-error');
+    }
+
+    if (!valid) e.preventDefault();
+    else {
+      document.getElementById('loginBtn').textContent = 'Signing in…';
+      document.getElementById('loginBtn').disabled = true;
+    }
+  });
+</script>
+</body>
+</html>

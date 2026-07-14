@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# Database (auto-created)
+database/wildlife.db
+
+# Uploads (user-generated content)
+uploads/*
+!uploads/.gitkeep
+
+# YOLOv8 model (downloaded automatically)
+model/*.pt
+model/*.onnx
+
+# IDE
+.vscode/
+.idea/
+*.swp

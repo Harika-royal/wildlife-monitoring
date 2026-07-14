@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}History — WildVision AI{% endblock %}
+{% block page_title %}Detection History{% endblock %}
+
+{% block content %}
+
+<!-- ── Filter Bar ──────────────────────────────────────── -->
+<div class="filter-bar">
+  <form action="{{ url_for('history') }}" method="GET" id="filterForm">
+    <div class="filter-row">
+
+      <div class="filter-input-wrap">
+        <span class="filter-icon">🔍</span>
+        <input type="text" name="search" value="{{ search }}" id="searchInput"
+               placeholder="Search by animal or filename…" class="filter-input" />
+        {% if search %}
+          <button type="button" class="clear-search" onclick="document.getElementById('searchInput').value='';document.getElementById('filterForm').submit()">✕</button>
+        {% endif %}
+      </div>
+
+      <select name="species" class="filter-select" onchange="this.form.submit()">
+        <option value="">All Species</option>
+        {% for sp in all_species %}
+          <option value="{{ sp }}" {% if sp == species %}selected{% endif %}>{{ sp }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if search or species %}
+        <a href="{{ url_for('history') }}" class="btn btn-outline">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+  <div class="result-count">
+    {{ total_rows }} record{{ 's' if total_rows != 1 }}
+    {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+    {% if species %} for <strong>{{ species }}</strong>{% endif %}
+  </div>
+</div>
+
+<!-- ── Detection Table ────────────────────────────────── -->
+{% if rows %}
+<div class="table-card">
+  <div class="table-wrap">
+    <table class="data-table" id="historyTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Image</th>
+          <th>Animal</th>
+          <th>Confidence</th>
+          <th>Bounding Box</th>
+          <th>Date & Time</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr data-upload-id="{{ row['upload_id'] }}">
+          <td class="text-muted small">{{ row['id'] }}</td>
+          <td>
+            <div class="image-cell">
+              {% if row['processed_file'] %}
+                <a href="{{ url_for('serve_upload', filename=row['processed_file']) }}"
+                   target="_blank" class="img-thumb-link">
+                  <img src="{{ url_for('serve_upload', filename=row['processed_file']) }}"
+                       alt="{{ row['animal_name'] }}" class="img-thumb"
+                       onerror="this.style.display='none'" loading="lazy" />
+                </a>
+              {% endif %}
+              <span class="file-name">{{ row['original_file']|truncate(22, True) }}</span>
+            </div>
+          </td>
+          <td><span class="animal-badge">{{ row['animal_name'] }}</span></td>
+          <td>
+            <div class="confidence-wrap">
+              <div class="confidence-bar">
+                <div class="confidence-fill
+                  {% if row['confidence'] >= 0.8 %}conf-high
+                  {% elif row['confidence'] >= 0.5 %}conf-med
+                  {% else %}conf-low{% endif %}"
+                  style="width:{{ (row['confidence']*100)|int }}%">
+                </div>
+              </div>
+              <span>{{ '%.1f'|format(row['confidence']*100) }}%</span>
+            </div>
+          </td>
+          <td class="text-muted small">
+            ({{ row['bbox_x1']|int }}, {{ row['bbox_y1']|int }}) –
+            ({{ row['bbox_x2']|int }}, {{ row['bbox_y2']|int }})
+          </td>
+          <td class="text-muted">{{ row['upload_datetime'] }}</td>
+          <td>
+            <div class="action-btns">
+              {% if row['processed_file'] %}
+                <a href="{{ url_for('serve_upload', filename=row['processed_file']) }}"
+                   target="_blank" class="action-btn" title="View">👁</a>
+                <a href="{{ url_for('serve_upload', filename=row['processed_file']) }}"
+                   download class="action-btn" title="Download">⬇</a>
+              {% endif %}
+              <button class="action-btn danger" title="Delete upload"
+                      onclick="deleteUpload('{{ row['upload_id'] }}', this)">🗑</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="{{ url_for('history', page=page-1, search=search, species=species) }}" class="page-btn">‹ Prev</a>
+    {% endif %}
+
+    {% for p in range(1, total_pages+1) %}
+      {% if p == page %}
+        <span class="page-btn page-active">{{ p }}</span>
+      {% elif p <= 3 or p >= total_pages-2 or (p >= page-2 and p <= page+2) %}
+        <a href="{{ url_for('history', page=p, search=search, species=species) }}" class="page-btn">{{ p }}</a>
+      {% elif p == 4 or p == total_pages-3 %}
+        <span class="page-btn page-ellipsis">…</span>
+      {% endif %}
+    {% endfor %}
+
+    {% if page < total_pages %}
+      <a href="{{ url_for('history', page=page+1, search=search, species=species) }}" class="page-btn">Next ›</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+
+{% else %}
+<div class="empty-card">
+  <div class="empty-icon">🔍</div>
+  <h3>No records found</h3>
+  {% if search or species %}
+    <p>Try adjusting your search or filter criteria.</p>
+    <a href="{{ url_for('history') }}" class="btn btn-outline">Clear Filters</a>
+  {% else %}
+    <p>No detections yet. Upload an image to get started!</p>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary">📤 Upload Image</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Delete an upload via AJAX
+async function deleteUpload(uploadId, btn) {
+  if (!confirm('Delete this upload and all its detections? This cannot be undone.')) return;
+
+  btn.disabled = true;
+  btn.textContent = '⏳';
+
+  try {
+    const res = await fetch(`/api/delete/${uploadId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      // Remove all rows with this upload_id from the DOM
+      document.querySelectorAll(`tr[data-upload-id="${uploadId}"]`).forEach(r => {
+        r.style.transition = 'opacity .3s';
+        r.style.opacity = '0';
+        setTimeout(() => r.remove(), 300);
+      });
+    } else {
+      alert('Error: ' + data.message);
+      btn.disabled = false;
+      btn.textContent = '🗑';
+    }
+  } catch {
+    alert('Network error. Please try again.');
+    btn.disabled = false;
+    btn.textContent = '🗑';
+  }
+}
+
+// Live search with 400ms debounce
+let debounce;
+document.getElementById('searchInput').addEventListener('input', function() {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => document.getElementById('filterForm').submit(), 400);
+});
+</script>
+{% endblock %}
